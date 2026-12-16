@@ -5,10 +5,11 @@ for Cantabile Performer.
 
 The primary difference between these show notes and the existing show notes is the use of 
 Markdown as the language for authoring show notes.  ie: instead of creating "note items" in Cantabile
-you author a single text file with all your show notes.
+you author text documents with your show notes.  A song can have several named notes documents
+(eg: "Lyrics" on one device and "Keys" on another).
 
-Eventually there will be an automatic conversion process to convert the  old format show notes to the new format
-however this isn't supported yet.
+Old format show notes are automatically converted to the new format when you view them in the
+"Show Notes (Classic)" view, and saved as a new document when you edit them (see Usage below).
 
 The new show notes are not included in the Cantabile installation package and needs to be manually 
 installed (see below)
@@ -27,6 +28,7 @@ Currently implemented and working:
 * Support for migrating old show notes to new format
 * Support for embedded variables eg: `$(SongName)`
 * Support for column splits
+* Multiple named notes documents per song
 
 TODO/Suggestions:
 
@@ -34,7 +36,6 @@ TODO/Suggestions:
 * ability to !include chord and abc formats
 * auto-scroll based on Cantabile Song state
 * auto-scroll based on transport position
-* multiple notes documents
 * mulitple views on a single notes document
 * conditional inclusion based on expression (as opposed to state)
 * show note bindings for remote scrolling
@@ -53,7 +54,7 @@ TODO/Suggestions:
 
 To install Show Notes 2:
 
-1. Install the latest build of Cantabile 4.0 (4352 or later)
+1. Install the latest build of Cantabile 4.0 (4354 or later)
     - [download here](https://www.cantabilesoftware.com/download)
 2. Install GhostScript if you need PDF support.
     - [download here](https://ghostscript.com/releases/gsdnld.html)
@@ -82,12 +83,40 @@ The header area shows:
 
 * The currently selected song
 * The currently selected state
+* The document picker, to choose which notes document to show
 * An "Edit" button to edit the notes
 * A theme selector switch to switch between Dark and Light modes.
 
-To edit the show notes, click the "Edit" button at the top right.  This will split the screen and show a text editor on the right where you can enter your Markdown notes.
+To edit the show notes, click the "Edit" button at the top right.  This will split the screen and show a text editor on the right where you can enter your Markdown notes.  Changes are saved automatically a moment after you stop typing.
 
 Changes you make to the song's show notes will be stored in the currently loaded song file - just make sure you save the song in Cantabile if you want to keep any changes you've made.
+
+### Notes Documents
+
+Each song can have any number of named notes documents.  The document picker in the header lists:
+
+* **Show Notes (Classic)** - the song's old format show notes, automatically converted to Markdown.
+  The old notes stored in the song are never changed.  When you edit the converted notes, the
+  converted notes (with your changes) are saved as a new document called "Main" and that document is
+  selected.  If the song already has a "Main" document you'll be asked for a name instead.
+* the song's documents, in alphabetical order
+* **New Document...** - creates a new empty document and selects it
+* **Save Document As...** - saves the current notes as a new document (or replaces an existing one) and
+  selects it
+* **Delete Document...** - deletes the selected document
+
+The default document is "Main": if the song has a "Main" document it's shown, otherwise the Classic
+notes are shown.  Notes created with earlier builds of Show Notes 2 appear as the "Main" document.
+
+The selected document is stored in the page address, so you can bookmark a particular document or
+show different documents on different devices.  eg:
+
+* `http://localhost:35007/shownotes2/` - the default document ("Main", or Classic)
+* `http://localhost:35007/shownotes2/#Lyrics` - the "Lyrics" document
+* `http://localhost:35007/shownotes2/#:classic` - the Classic notes
+
+The selected document stays selected when you switch songs.  If the newly loaded song doesn't have
+that document, a message says so - click "Edit" and start typing to create it.
 
 ## Markdown Reference
 

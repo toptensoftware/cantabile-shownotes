@@ -8,7 +8,7 @@ import {
     drawSelection, dropCursor, rectangularSelection, crosshairCursor,
     highlightActiveLine, 
 } from "@codemirror/view";
-import { EditorState, Compartment, RangeSetBuilder } from "@codemirror/state";
+import { EditorState, Compartment, RangeSetBuilder, Transaction } from "@codemirror/state";
 import { 
     indentMore, indentLess, history, defaultKeymap, historyKeymap 
 } from "@codemirror/commands";
@@ -273,9 +273,13 @@ export class CodeMirrorEditor extends Component
     #value              = "";
     #editorView         = null;
     #themeCompartment   = new Compartment();
-    onchange            = null;
+    #programmatic       = false;    // true while dispatching a programmatic change
+    onchange            = null;     // called for user edits only
 
     get value() { return this.#value; }
+
+    // Programmatic update (e.g. a remote edit). Replaces the whole document, but is
+    // kept out of the undo history and doesn't fire onchange.
     set value(v)
     {
         this.#value = v ?? "";
@@ -283,10 +287,29 @@ export class CodeMirrorEditor extends Component
         {
             const state = this.#editorView.state;
             if (state.doc.toString() !== this.#value)
-                this.#editorView.dispatch({
-                    changes: { from: 0, to: state.doc.length, insert: this.#value },
-                });
+            {
+                this.#programmatic = true;
+                try
+                {
+                    this.#editorView.dispatch({
+                        changes: { from: 0, to: state.doc.length, insert: this.#value },
+                        annotations: Transaction.addToHistory.of(false),
+                    });
+                }
+                finally
+                {
+                    this.#programmatic = false;
+                }
+            }
         }
+    }
+
+    // Load new text as a fresh document (e.g. on a document switch): clears the undo
+    // history and the selection. Doesn't fire onchange.
+    reset(text)
+    {
+        this.#value = text ?? "";
+        this.#editorView?.setState(this.#createState(this.#value));
     }
 
     elContainer = null;
@@ -304,48 +327,53 @@ export class CodeMirrorEditor extends Component
 
     #mountEditor(el)
     {
-        const isDark = stylish?.darkMode ?? false;
         this.#editorView = new EditorView({
-            state: EditorState.create({
-                doc: this.#value,
-                extensions: [
-                    // Standard extensions
-                    lineNumbers(),
-                    highlightActiveLineGutter(),
-                    history(),
-                    foldGutter(),
-                    drawSelection(),
-                    dropCursor(),
-                    EditorState.allowMultipleSelections.of(true),
-                    indentOnInput(),
-                    syntaxHighlighting(defaultHighlightStyle, { fallback: true }),
-                    bracketMatching(),
-                    closeBrackets(),
-                    rectangularSelection(),
-                    crosshairCursor(),
-                    highlightActiveLine(),
-                    keymap.of([...closeBracketsKeymap, ...defaultKeymap, ...historyKeymap, ...searchKeymap]),
-
-                    // Customizations
-                    indentUnit.of("    "),
-                    keymap.of([{ key: "Tab", run: smartTab }, { key: "Shift-Tab", run: indentLess }]),
-                    showWhitespace,
-                    commentLinks,
-                    commentLinkClickHandler,
-                    markdown({ extensions: [directiveExtension] }),
-                    this.#themeCompartment.of(makeThemeExtensions(isDark)),
-
-                    // Event listener
-                    EditorView.updateListener.of(update => {
-                        if (update.docChanged)
-                        {
-                            this.#value = update.state.doc.toString();
-                            this.onchange?.(this.#value);
-                        }
-                    }),
-                ],
-            }),
+            state: this.#createState(this.#value),
             parent: el,
+        });
+    }
+
+    #createState(doc)
+    {
+        const isDark = stylish?.darkMode ?? false;
+        return EditorState.create({
+            doc,
+            extensions: [
+                // Standard extensions
+                lineNumbers(),
+                highlightActiveLineGutter(),
+                history(),
+                foldGutter(),
+                drawSelection(),
+                dropCursor(),
+                EditorState.allowMultipleSelections.of(true),
+                indentOnInput(),
+                syntaxHighlighting(defaultHighlightStyle, { fallback: true }),
+                bracketMatching(),
+                closeBrackets(),
+                rectangularSelection(),
+                crosshairCursor(),
+                highlightActiveLine(),
+                keymap.of([...closeBracketsKeymap, ...defaultKeymap, ...historyKeymap, ...searchKeymap]),
+
+                // Customizations
+                indentUnit.of("    "),
+                keymap.of([{ key: "Tab", run: smartTab }, { key: "Shift-Tab", run: indentLess }]),
+                showWhitespace,
+                commentLinks,
+                commentLinkClickHandler,
+                markdown({ extensions: [directiveExtension] }),
+                this.#themeCompartment.of(makeThemeExtensions(isDark)),
+
+                // Event listener (user edits only)
+                EditorView.updateListener.of(update => {
+                    if (update.docChanged && !this.#programmatic)
+                    {
+                        this.#value = update.state.doc.toString();
+                        this.onchange?.(this.#value);
+                    }
+                }),
+            ],
         });
     }
 

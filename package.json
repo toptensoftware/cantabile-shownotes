@@ -1,5 +1,8 @@
 {
   "name": "cantabile-shownotes",
   "private": true,
-  "workspaces": [ "markdown", "editor" ]
+  "workspaces": [ "markdown", "editor" ],
+  "scripts": {
+    "test": "npm test --workspaces --if-present"
+  }
 }
