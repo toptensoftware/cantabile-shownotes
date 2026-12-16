@@ -39,12 +39,15 @@ user confirms.
 - **Run:** `npm run dev` in `editor/`, then http://localhost:3000. Needs
   Cantabile running with the network server on localhost:35007
   (see `editor/config.dev.js`).
-- **Tests:** there is currently no automated test suite.
-  - `markdown/` is plain Node code and is testable: put tests in
-    `markdown/test/` using Node's built-in runner (`node --test`), wired to
-    `npm test` in `markdown/package.json`.
-  - `editor/` is front-end code talking to a live Cantabile, so it is tested
-    manually. Per Rule 3, warn when a change can't be covered by automated
+- **Tests:** `npm test` at the repo root runs Node's built-in runner
+  (`node --test`) in each workspace: `markdown/test/*.test.js` and
+  `editor/test/*.test.js`. All must pass.
+  - Testable editor logic lives in pure modules (`editor/documentLogic.js`,
+    `editor/DocumentSync.js`). These must not import browser, CodeOnlyJS or
+    cantabile-js code, so `node --test` can load them. Put new testable
+    logic in modules like these rather than in components.
+  - UI components, dialogs, CodeMirror and live Cantabile behaviour can't be
+    automated. Per Rule 3, warn when a change can't be covered by automated
     tests and list the manual checks to do.
 
 
@@ -54,9 +57,12 @@ user confirms.
 - Pushing to `main` builds `shownotes2.webfolder` and replaces the public
   `latest` GitHub release (`.github/workflows/build.yml`). Never merge
   unfinished work into `main`.
-- `documents` is the work-in-progress branch for multiple show notes documents
-  per song. It needs the `documents` branch of cantabile-js and Cantabile
-  4.0 builds 43xx/44xx or later that provide the `/api/documents` endpoint.
+- Requires Cantabile 4.0 build 4354 or later (the `/api/documents` endpoint
+  for multiple notes documents per song).
+- The editor pins `@toptensoftware/cantabile-js` to a specific commit on
+  cantabile-js `main` (see `editor/package.json`). Pin by commit, not release
+  tag: the cantabile-js release workflow deletes previous releases and their
+  tags each time it publishes. After changing the pin, run `npm install`.
 
 
 
