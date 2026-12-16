@@ -9,7 +9,7 @@ This repository contains the source code for Cantabile Show Notes 2.
 * The [`./editor`](./editor) project contains the editor package that is bundled up as `shownotes2.webfolder` package as served by
   Cantabile's web server
 * [CodeOnlyJS](https://codeonlyjs.org/) is used for the front-end web framework
-* [cantabile-js](https://github.com/toptensoftware/cantabile-js/tree/documents) is used for network access to Cantabile
+* [cantabile-js](https://github.com/toptensoftware/cantabile-js) is used for network access to Cantabile
 * [CodeMirror](https://codemirror.net/) is used for the text editor
 * [Rollup](https://rollupjs.org/) is used for bundling
 
@@ -57,8 +57,9 @@ These modules **must not import** browser, CodeOnlyJS or cantabile-js code, so t
 * Old (v1) show notes are read with `cantabile.showNotes.getV1Raw()` and converted with the
   markdown package's `migrate()`.  Cantabile itself converts old single-document v2 markdown
   notes to a document called "Main".
-* The editor currently depends on a commit of the cantabile-js `documents` branch (see
-  `editor/package.json`).  It should be switched to a release tag before merging to `main`.
+* The editor depends on a specific commit of cantabile-js `main` (see `editor/package.json`).
+  Pin by commit rather than release tag: the cantabile-js release workflow deletes previous
+  releases and their tags each time it publishes, so tag pins don't last.
 
 
 

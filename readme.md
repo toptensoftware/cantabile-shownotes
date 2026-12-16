@@ -93,30 +93,83 @@ Changes you make to the song's show notes will be stored in the currently loaded
 
 ### Notes Documents
 
-Each song can have any number of named notes documents.  The document picker in the header lists:
+Each song can have any number of named notes documents - eg: a "Main" document with the full
+notes, a "Lyrics" document for the singer and a "Keys" document for the keyboard player.  All of
+a song's documents are stored in the song file.
 
-* **Show Notes (Classic)** - the song's old format show notes, automatically converted to Markdown.
-  The old notes stored in the song are never changed.  When you edit the converted notes, the
-  converted notes (with your changes) are saved as a new document called "Main" and that document is
-  selected.  If the song already has a "Main" document you'll be asked for a name instead.
-* the song's documents, in alphabetical order
-* **New Document...** - creates a new empty document and selects it
-* **Save Document As...** - saves the current notes as a new document (or replaces an existing one) and
-  selects it
-* **Delete Document...** - deletes the selected document
+The document picker in the header (to the left of the "Edit" button) shows the name of the
+document you're viewing.  Click it to see a menu with:
 
-The default document is "Main": if the song has a "Main" document it's shown, otherwise the Classic
-notes are shown.  Notes created with earlier builds of Show Notes 2 appear as the "Main" document.
+* **Show Notes (Classic)** - the song's old format show notes (see below)
+* the song's documents, in alphabetical order (the current one is shown in bold)
+* **New Document...** - create a new empty document
+* **Save Document As...** - save a copy of the current notes under a new name
+* **Delete Document...** - delete the current document
+
+#### The "Main" Document
+
+"Main" is the default document.  When you open Show Notes 2 (or load a song) without choosing a
+particular document:
+
+* if the song has a "Main" document, it's shown
+* otherwise the Classic notes are shown
+
+Notes created with earlier builds of Show Notes 2 (before multiple documents were supported) are
+automatically loaded as the song's "Main" document.
+
+#### Classic Show Notes
+
+"Show Notes (Classic)" shows the song's old format show notes (the note items edited in
+Cantabile), automatically converted to Markdown each time you view them.  The old notes stored
+in the song are never changed, so you can always come back to them.
+
+To upgrade a song's old notes to a Markdown document:
+
+1. Select "Show Notes (Classic)" from the document picker (this happens automatically if the song
+   doesn't have a "Main" document)
+2. Click "Edit" and make a change - the converted notes (including your change) are saved as a new
+   document called "Main" and that document is selected
+3. Save the song in Cantabile
+
+If the song already has a "Main" document, you'll be asked for a name instead (you can replace
+"Main" if you want to).  You can also use "Save Document As..." while viewing the Classic notes to
+save them under a different name without making a change first.
+
+#### Working with Multiple Documents
+
+* **To create a document** - choose "New Document...", enter a name and click OK.  The new empty
+  document is selected and you can click "Edit" to start writing.
+* **To copy a document** - select it, choose "Save Document As..." and enter a new name.  If you
+  enter the name of an existing document, you'll be asked whether to replace it.
+* **To rename a document** - there's no rename command.  Use "Save Document As..." to save it under
+  the new name, then select the old document and delete it.
+* **To delete a document** - select it, choose "Delete Document..." and confirm.  The default
+  document ("Main", or the Classic notes) is then shown.
+* **To switch documents** - choose a document from the picker.
+
+Document names can contain spaces and punctuation, but two documents can't have names that only
+differ by upper/lower case.
+
+All changes (including creating and deleting documents) are made to the song currently loaded in
+Cantabile, so remember to save the song in Cantabile to keep them.
+
+#### Different Documents on Different Devices
 
 The selected document is stored in the page address, so you can bookmark a particular document or
-show different documents on different devices.  eg:
+have different devices show different documents.  eg:
 
-* `http://localhost:35007/shownotes2/` - the default document ("Main", or Classic)
+* `http://localhost:35007/shownotes2/` - the default document ("Main", or the Classic notes)
 * `http://localhost:35007/shownotes2/#Lyrics` - the "Lyrics" document
 * `http://localhost:35007/shownotes2/#:classic` - the Classic notes
 
-The selected document stays selected when you switch songs.  If the newly loaded song doesn't have
-that document, a message says so - click "Edit" and start typing to create it.
+(For names with spaces or punctuation, just select the document from the picker and copy the
+address from the browser.)
+
+The selected document stays selected when you switch songs, so a device showing "Lyrics" keeps
+showing each song's "Lyrics" document.  If a song doesn't have a document with that name, a
+message says so - click "Edit" and start typing to create it.
+
+If two devices show the same document, changes made on one appear on the other a moment later.
 
 ## Markdown Reference
 
